@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melatonin Review Analysis</title>
+<meta name="claude:search" content="A one page project showcase for a sentiment analysis of 5,014 Amazon melatonin product reviews across six labeled strengths. Visitors scroll through the data pipeline with copyable Python snippets, rating and sentiment charts, a bigram heatmap, theme mention rates and limitations. Dark night sky styling with tablet shaped bubbles, like a data science portfolio case study.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical, a little dreamy; a student case study told straight.
+   IDEA: a bedside night sky; each product strength is a tablet under the moon.
+   PICTURE: tablets sized by review count, then true charts in the same night palette.
+   COLOUR and TYPE: plum night #17121f, moonlight #ece6f6, lilac #a594e0, coral #ff8f8f, aqua #7fd1c7. Instrument Serif titles, Inter body, JetBrains Mono code.
+   LAYOUT: full width bands, finding first, figures under each heading, code beside its explanation. */
+:root{color-scheme:dark;--bg:#17121f;--bg2:#201a2b;--card:#2a2337;--ink:#ece6f6;--mute:#b3a9c6;--lil:#a594e0;--cor:#ff8f8f;--aq:#7fd1c7;--line:#3a3149}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(32px,4.4vw,46px)}h3{font-size:17px;margin:0 0 .3em;font-weight:600}
+p{max-width:68ch;margin:0 0 1em}.mute{color:var(--mute)}.small{font-size:13px;color:var(--mute)}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2)}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:64px;scroll-behavior:smooth}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:rgba(23,18,31,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px)}
+nav a{flex:none;color:var(--mute);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:8px}
+nav a:hover,nav a:focus-visible{color:var(--ink);background:var(--card);outline:none}
+@media(max-width:900px){nav{position:static}}
+</style>
+<nav><div class="scroll"><a href="#top">Overview</a><a href="#pipeline">Pipeline</a><a href="#ratings">Ratings</a><a href="#sentiment">Sentiment</a><a href="#language">Language</a><a href="#themes">Themes</a><a href="#check">Sensitivity</a><a href="#limits">Limitations</a></div></nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(40px,5.6vw,64px)}
+.kicker{color:var(--lil);font-weight:500;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+.stat{background:var(--card);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(28px,3.4vw,38px);line-height:1}
+.stat span{font-size:13px;color:var(--mute)}
+.sky{width:100%;height:auto;display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tab{animation:rise .8s ease-out both}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+</style>
+<header class="band" id="top"><div class="wrap hero">
+ <div>
+  <div class="kicker">DAMG6105 final project · Harper Eskey</div>
+  <h1>Do stronger melatonin labels get better reviews?</h1>
+  <p class="mute">Not in any way this data can show. After cleaning 41,251 scraped rows down to 5,014 real reviews, ratings and text sentiment move only slightly across 1 to 20 mg, and the differences track individual products more than strength.</p>
+  <div class="stats">
+   <div class="stat"><b class="num">5,014</b><span>distinct reviews (from 41,251 rows)</span></div>
+   <div class="stat"><b class="num">8</b><span>products at 6 labeled strengths</span></div>
+   <div class="stat"><b class="num">0.07</b><span>Cramér's V, strength vs rating mix</span></div>
+  </div>
+ </div>
+ <figure style="margin:0">
+  <svg class="sky" viewBox="0 0 760 300" role="img" aria-label="Six tablets sized by number of reviews: 1 mg 620, 3 mg 864, 5 mg 1,264, 10 mg 676, 12 mg 1,196, 20 mg 394">
+   <defs>
+    <radialGradient id="pill" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e4dcf3"/><stop offset="1" stop-color="#a99cc4"/></radialGradient>
+    <radialGradient id="moon" cx="40%" cy="40%" r="70%"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e8dcc0"/></radialGradient>
+    <mask id="cres"><rect width="760" height="300" fill="#fff"/><circle cx="676" cy="48" r="32" fill="#000"/></mask>
+   </defs>
+   <g fill="#ece6f6" opacity=".55"><circle cx="40" cy="30" r="1.6"/><circle cx="120" cy="70" r="1.1"/><circle cx="230" cy="24" r="1.4"/><circle cx="330" cy="60" r="1"/><circle cx="420" cy="20" r="1.7"/><circle cx="520" cy="54" r="1.2"/><circle cx="590" cy="16" r="1"/><circle cx="740" cy="110" r="1.3"/><circle cx="20" cy="110" r="1"/><circle cx="280" cy="100" r="1.2"/></g>
+   <circle cx="655" cy="62" r="34" fill="url(#moon)" mask="url(#cres)"/>
+   <ellipse cx="380" cy="256" rx="370" ry="10" fill="#000" opacity=".25"/>
+   <g id="tabs"></g>
+  </svg>
+  <figcaption class="small">Each tablet's area is proportional to the number of distinct reviews collected at that strength.</figcaption>
+ </figure>
+</div></header>
+
+<style>
+.steps{display:grid;gap:18px}
+.step{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px;background:var(--card);border-radius:16px;padding:20px}
+.step p{font-size:15px;color:var(--mute);margin:0}
+.code{position:relative;background:#120e19;border:1px solid var(--line);border-radius:12px}
+.code pre{margin:0;padding:16px;font:13px/1.55 "JetBrains Mono",ui-monospace,monospace;color:#e3dcf2}
+.copy{position:absolute;top:6px;right:6px;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:13px Inter,sans-serif;cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--lil);outline-offset:2px}
+.k{color:#c9a8ff}.s{color:var(--aq)}.c{color:#8b7fa3}
+@media(max-width:760px){.step{grid-template-columns:1fr}}
+</style>
+<section class="band alt" id="pipeline"><div class="wrap">
+ <h2>The pipeline in six steps</h2>
+ <p class="mute">Python with pandas, TextBlob, NLTK and scikit-learn. Every step below is lifted from the notebook.</p>
+ <div class="steps" id="steps"></div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:14px}
+.bar{display:flex;height:30px;border-radius:8px;overflow:hidden}
+.bar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#17121f;font-weight:600;white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:12px 0}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.callout{background:var(--card);border-radius:16px;padding:20px}
+.callout b.big{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:44px;line-height:1}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+</style>
+<section class="band" id="ratings"><div class="wrap">
+ <h2>Ratings barely move with strength</h2>
+ <div class="two">
+  <div>
+   <div class="legend"><span style="--c:var(--cor)">Low (1 to 2 stars)</span><span style="--c:var(--lil)">Middle (3)</span><span style="--c:var(--aq)">High (4 to 5)</span></div>
+   <div class="rows" id="rbars"></div>
+   <p class="small" style="margin-top:10px">Share of distinct reviews in each strength group. Right column: mean stars.</p>
+  </div>
+  <div class="callout">
+   <h3>Chi-square test of independence</h3>
+   <b class="big num">χ² = 49.5</b>
+   <p class="mute" style="margin:.6em 0 0">10 df, p = 3.2e-07, Cramér's V = 0.070. The rating mix is not identical across groups, but the association is very small. With 5,014 reviews, even tiny gaps reach significance.</p>
+   <p class="small" style="margin:.8em 0 0">The scraper pulled pages separately for each star filter, so about 39% low ratings reflects collection, not typical opinion.</p>
+  </div>
+ </div>
+</div></section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:right}th{font-weight:500;color:var(--mute)}
+th:first-child,td:first-child{text-align:left}
+.heat td.h{border-radius:6px;color:#17121f;font-weight:600}
+.heat{border-collapse:separate;border-spacing:4px}
+</style>
+<section class="band alt" id="sentiment"><div class="wrap">
+ <h2>Stars and text sentiment disagree often</h2>
+ <p class="mute">TextBlob polarity on the original review body (4,981 reviews with text). Negative is −0.05 or below, positive above 0.05. The 33 empty reviews are excluded, not counted as neutral.</p>
+ <div class="two">
+  <div>
+   <h3>Rating group by text sentiment (counts)</h3>
+   <div class="scroll"><table class="heat" id="mm"></table></div>
+   <p class="small">33.6% of low star reviews read as positive text, and 8.0% of high star reviews read as negative.</p>
+  </div>
+  <div>
+   <h3>Why they disagree</h3>
+   <p class="mute" style="font-size:15px">Praise for one aspect next to a complaint about the main point (tastes great, did nothing). Problems unrelated to the effect, such as melted shipments or expiry dates. Problem words around praise: a five star review that mentions sleep "trouble" scores negative. Plus negation, sarcasm and non English text.</p>
+   <h3 style="margin-top:18px">Mean subjectivity by star rating</h3>
+   <div class="rows" id="subj"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="language"><div class="wrap">
+ <h2>Everyone talks about falling asleep</h2>
+ <p class="mute">Top 10 stemmed bigrams, as the percent of reviews in each strength group that use them at least once. Negations were kept out of the stopword list, so "not work" survives.</p>
+ <div class="scroll"><table class="heat" id="bg"></table></div>
+ <p class="small">Unigram standout: "tast" appears in 40.7% of 10 mg reviews versus 17% to 23% elsewhere. That product also has the lowest mean rating.</p>
+</div></section>
+
+<style>
+.mult{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.mult .callout{padding:16px}
+.mini{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.mini div{height:14px;border-radius:4px;background:var(--line);overflow:hidden}.mini div i{display:block;height:100%;background:var(--c)}
+</style>
+<section class="band alt" id="themes"><div class="wrap">
+ <h2>No perceived effect is the loudest theme</h2>
+ <p class="mute">Regex rules with negation handling. Denominator for every rate: reviews with text in that strength group (394 to 1,257). Bars share one scale, 0 to 16%.</p>
+ <div class="mult" id="mult"></div>
+ <p class="small" style="margin-top:14px">Only 85 reviews state a time before bed (medians of 30 to 60 minutes), too few for a strength comparison. The 3 mg OLLY gummy also contains L-theanine, chamomile and lemon balm.</p>
+</div></section>
+
+<style>
+.dots{position:relative;height:auto}
+.prow{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 70px;gap:12px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.track{position:relative;height:22px}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+.track b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--c)}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-left:202px;margin-right:82px}
+@media(max-width:600px){.prow{grid-template-columns:minmax(0,110px) minmax(0,1fr) 54px}.axis{margin-left:122px;margin-right:66px}}
+</style>
+<section class="band" id="check"><div class="wrap">
+ <h2>Products differ more than strengths do</h2>
+ <p class="mute">Mean stars per product (reviews with text). The two 12 mg products sit at opposite ends, so strength is confounded with brand, formulation and price.</p>
+ <div id="prods"></div>
+ <div class="axis"><span>2.5</span><span>3.0</span><span>3.5</span><span>4.0</span><span>4.5</span><span>5.0</span></div>
+</div></section>
+
+<style>
+.lim{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.lim div{background:var(--card);border-radius:14px;padding:16px}
+.lim p{font-size:15px;color:var(--mute);margin:0}
+footer{border-top:1px solid var(--line)}
+</style>
+<section class="band alt" id="limits"><div class="wrap">
+ <h2>What this can and cannot say</h2>
+ <div class="lim">
+  <div><h3>Few products</h3><p>Only 8 selected products; 6 are alone at their strength, so a strength group is usually one product.</p></div>
+  <div><h3>Scraping bias</h3><p>Pages were pulled per star filter, and 36,237 repeated rows had to be removed. Raw counts overstate the data.</p></div>
+  <div><h3>Self reports</h3><p>Reviews are uncontrolled, 2009 to 2024. Labeled strength may not be the amount taken; some reviewers split or doubled doses.</p></div>
+  <div><h3>Approximate NLP</h3><p>TextBlob and regex rules miss sarcasm, figurative language and non English text. Rates are approximate mention rates.</p></div>
+ </div>
+ <p style="margin-top:20px">No finding here supports a dose recommendation or any claim about safety, effectiveness or causation.</p>
+</div></section>
+
+<footer class="band"><div class="wrap small">Harper Eskey · DAMG6105 Data Science Engineering with Python · Dr. Handan Liu · Northeastern University, Fall 2026. Data: historical Amazon melatonin review archive supplied for the course. Claude (Anthropic) assisted with code and drafting.</div></footer>
+
+<script>
+{
+const S=[{mg:1,n:620,r:49,x:55},{mg:3,n:864,r:58,x:174},{mg:5,n:1264,r:70,x:314},{mg:10,n:676,r:51,x:447},{mg:12,n:1196,r:68,x:578},{mg:20,n:394,r:39,x:697}];
+document.getElementById('tabs').innerHTML=S.map((t,i)=>{const cy=250-t.r;return `<g class="tab" style="animation-delay:${i*.08}s"><circle cx="${t.x}" cy="${cy}" r="${t.r}" fill="url(#pill)"/><line x1="${t.x-t.r*.6}" y1="${cy}" x2="${t.x+t.r*.6}" y2="${cy}" stroke="#8f82ab" stroke-width="2" stroke-linecap="round" opacity=".6"/><text x="${t.x}" y="${cy-t.r*.25}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="${t.r>45?18:14}" fill="#2a2337">${t.mg} mg</text><text x="${t.x}" y="${cy+t.r*.42}" text-anchor="middle" font-family="Inter" font-size="12" fill="#4b4060">${t.n.toLocaleString()}</text></g>`}).join('');
+
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const STEPS=[
+ ['1. Load and combine','Eight workbooks read into a list and concatenated once, with a source_file column for traceability.',
+`frames = []
+for f in sorted(glob.glob('data/melatonin/*.xlsx')):
+    df = pd.read_excel(f, sheet_name='Data')
+    df['source_file'] = os.path.basename(f)
+    frames.append(df)
+raw = pd.concat(frames, ignore_index=True)   # 41,251 rows`],
+ ['2. Find the real reviews','Rows repeat across sort and star filter pages. ParentId and a content key both give 5,014 reviews, and repeats differ only in PageUrl.',
+`print(raw.drop(columns='PageUrl').duplicated().sum())   # 36,237
+content_key = ['ASIN','ReviewDate','ReviewScore','ReviewTitle','ReviewContent']
+print(len(raw.drop_duplicates(content_key)))             # 5,014
+reviews = raw.drop_duplicates('ParentId').copy()`],
+ ['3. Extract strength','A transparent regex on both the file name and product title; products are flagged unless both agree on exactly one match.',
+`mg = r'(\\d+)\\s*mg'
+products['mg_file']  = products['source_file'].str.findall(mg, flags=re.I)
+products['mg_title'] = products['ProductTitle'].str.findall(mg, flags=re.I)
+# all 8 products: one match per source, and they agree`],
+ ['4. Score sentiment','TextBlob runs on the untouched body so negation and sentence structure survive. Empty text is excluded, not neutral.',
+`scored = review_tbl[review_tbl['has_text']].copy()
+scored['polarity'] = scored['body'].apply(lambda t: TextBlob(t).sentiment.polarity)
+scored['sentiment'] = pd.cut(scored['polarity'], [-1, -0.05, 0.05, 1],
+                             labels=['negative','neutral','positive'],
+                             include_lowest=True)`],
+ ['5. Keep the negations','Negation words are removed from the stopword list and contractions are expanded before stemming, so "didn’t work" becomes "not work".',
+`stop_keep_neg = stop - negations
+def process(text):
+    text = re.sub(r"n't\\b", ' not', text.lower())
+    tokens = [t for t in tokenizer.tokenize(text)
+              if t.isalpha() and t not in stop_keep_neg]
+    return [porter.stem(t) for t in tokens]`],
+ ['6. Tag themes','Explainable regex rules with a short negation window. Rates use reviews with text in each strength group as the denominator.',
+`NEG = r"(?:not|n't|never|no|without|zero)\\b[\\w\\s]{0,15}"
+themes = {'recommend': r'\\brecommend',
+          'not_recommend': NEG + r'recommend',
+          'groggy': r'\\bgrogg\\w*|\\bhung ?over\\b|\\bhangover'}
+flags = pd.DataFrame({k: t.str.contains(p) for k, p in themes.items()})`]];
+const hl=c=>esc(c).replace(/(#.*)$/gm,'<span class="c">$1</span>').replace(/\b(for|in|def|return|if|and|not|import|lambda)\b(?![^<]*<\/span>)/g,'<span class="k">$1</span>');
+document.getElementById('steps').innerHTML=STEPS.map(([t,p,c],i)=>`<div class="step"><div><h3>${t}</h3><p>${p}</p></div><div class="code"><button class="copy" data-i="${i}">Copy</button><pre><code>${hl(c)}</code></pre></div></div>`).join('');
+document.getElementById('steps').addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;try{await navigator.clipboard.writeText(STEPS[b.dataset.i][2]);b.textContent='Copied'}catch(_){b.textContent='Select to copy'}setTimeout(()=>b.textContent='Copy',1600)});
+
+const R=[[1,202,93,325,3.30],[3,332,137,395,3.14],[5,510,216,538,3.00],[10,291,125,260,2.91],[12,456,207,533,3.12],[20,146,36,212,3.24]];
+document.getElementById('rbars').innerHTML=R.map(([mg,l,m,h,mean])=>{const n=l+m+h,p=v=>(100*v/n).toFixed(1);return `<div class="row"><span class="num">${mg} mg</span><div class="bar" role="img" aria-label="${mg} mg: ${p(l)}% low, ${p(m)}% middle, ${p(h)}% high"><i style="width:${p(l)}%;background:var(--cor)">${Math.round(p(l))}%</i><i style="width:${p(m)}%;background:var(--lil)">${Math.round(p(m))}%</i><i style="width:${p(h)}%;background:var(--aq)">${Math.round(p(h))}%</i></div><span class="num" style="text-align:right">${mean.toFixed(2)}★</span></div>`}).join('');
+
+const shade=(v,max,rgb)=>`background:rgba(${rgb},${(.18+.82*v/max).toFixed(2)})`;
+const MM=[['Low (1 to 2)',635,642,645],['Middle (3)',168,221,420],['High (4 to 5)',180,515,1555]];
+document.getElementById('mm').innerHTML='<tr><th></th><th>Negative</th><th>Neutral</th><th>Positive</th></tr>'+MM.map(([g,...v])=>`<tr><td>${g}</td>${v.map(x=>`<td class="h num" style="${shade(x,1555,'165,148,224')}">${x.toLocaleString()}</td>`).join('')}</tr>`).join('');
+
+const SB=[[1,1165,.434],[2,757,.456],[3,809,.465],[4,912,.461],[5,1338,.475]];
+document.getElementById('subj').innerHTML=SB.map(([s,n,v])=>`<div class="mini" style="--c:var(--lil)"><span class="num">${s}★</span><div><i style="width:${(v/.5*100).toFixed(0)}%"></i></div><span class="num">${v.toFixed(3)}</span></div>`).join('')+'<p class="small">Scale 0 to 0.5. n from 757 to 1,338 per star.</p>';
+
+const MG=['1 mg','3 mg','5 mg','10 mg','12 mg','20 mg'];
+const BG=[['fall asleep',12.9,15.1,12.0,9.5,12.1,7.6],['not work',6.1,6.1,8.9,7.1,10.5,11.4],['help sleep',3.1,7.0,6.8,5.6,5.9,5.1],['work well',8.6,4.1,6.0,6.2,5.4,3.8],['stay asleep',3.9,6.0,3.8,3.4,5.1,3.6],['help fall',4.5,4.2,4.5,4.0,4.6,2.5],['tast good',5.8,3.5,3.3,3.3,3.5,2.0],['get sleep',4.0,4.2,2.9,2.5,3.4,2.3],['not help',3.1,3.6,3.5,2.4,3.4,3.0],['work great',4.0,2.8,2.2,2.8,3.5,4.8]];
+document.getElementById('bg').innerHTML='<tr><th>Bigram</th>'+MG.map(m=>`<th>${m}</th>`).join('')+'</tr>'+BG.map(([t,...v])=>`<tr><td>${t}</td>${v.map(x=>`<td class="h num" style="${shade(x,15.1,'127,209,199')}">${x.toFixed(1)}</td>`).join('')}</tr>`).join('');
+
+const TH=[['No perceived effect','--cor',[8.6,9.7,11.1,8.6,13.3,15.0]],['Recommends','--aq',[5.7,10.3,5.2,5.3,6.0,5.1]],['Groggy','--lil',[2.9,6.8,2.5,1.9,3.5,1.8]],['Vivid dreams','--lil',[3.2,4.0,2.7,1.6,2.8,1.8]],['Does not recommend','--cor',[1.1,1.9,1.7,1.6,1.9,1.0]],['States time before bed','--aq',[3.2,2.5,1.4,0.7,1.1,2.3]]];
+document.getElementById('mult').innerHTML=TH.map(([name,c,v])=>`<div class="callout"><h3>${name}</h3>${v.map((x,i)=>`<div class="mini" style="--c:var(${c})"><span class="num">${MG[i]}</span><div><i style="width:${(x/16*100).toFixed(1)}%"></i></div><span class="num">${x.toFixed(1)}%</span></div>`).join('')}</div>`).join('');
+
+const P=[['1 mg Natrol',618,3.30],['3 mg OLLY',854,3.15],['5 mg Natrol',777,2.99],['5 mg OLLY',480,3.03],['10 mg Natrol',673,2.91],['12 mg Carlyle',1148,3.07],["12 mg Nature's Truth",37,4.57],["20 mg Nature's Perfect Night",394,3.24]];
+document.getElementById('prods').innerHTML=P.map(([name,n,m])=>`<div class="prow"><span>${name} <span class="small num">n=${n}</span></span><div class="track"><b style="left:${((m-2.5)/2.5*100).toFixed(1)}%;--c:${name.startsWith('12')?'var(--cor)':'var(--lil)'}"></b></div><span class="num" style="text-align:right">${m.toFixed(2)}★</span></div>`).join('');
+}
+</script>
+</body>
+</html>
